@@ -1,9 +1,10 @@
 package main
 
 import (
+	"crypto/aes"
+	"crypto/cipher"
 	"crypto/hmac"
 	"crypto/rand"
-	"crypto/sha256"
 	"encoding/base64"
 	"encoding/hex"
 	"encoding/json"
@@ -49,8 +50,8 @@ type Server struct {
 func main() {
 	internal := os.Getenv("MEDIA_INTERNAL_KEY")
 	signing := os.Getenv("MEDIA_SIGNING_KEY")
-	if len(internal) < 32 || len(signing) < 32 {
-		log.Fatal("MEDIA_INTERNAL_KEY and MEDIA_SIGNING_KEY must each contain at least 32 bytes")
+	if len(internal) < 32 || len(signing) != 32 {
+		log.Fatal("MEDIA_INTERNAL_KEY must contain at least 32 bytes and MEDIA_SIGNING_KEY must be exactly 32 bytes for AES-256-GCM")
 	}
 	s := &Server{internalKey: []byte(internal), signingKey: []byte(signing)}
 	mux := http.NewServeMux()
@@ -149,35 +150,36 @@ func (s *Server) verifyTicket(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, http.StatusOK, VerifyResponse{Valid: true, Claims: claims})
 }
 
+func (s *Server) aead() (cipher.AEAD, error) {
+	block, err := aes.NewCipher(s.signingKey)
+	if err != nil { return nil, err }
+	return cipher.NewGCM(block)
+}
+
 func (s *Server) sign(claims Claims) (string, error) {
 	payload, err := json.Marshal(claims)
-	if err != nil {
-		return "", err
-	}
-	encoded := base64.RawURLEncoding.EncodeToString(payload)
-	mac := hmac.New(sha256.New, s.signingKey)
-	_, _ = mac.Write([]byte(encoded))
-	signature := base64.RawURLEncoding.EncodeToString(mac.Sum(nil))
-	return encoded + "." + signature, nil
+	if err != nil { return "", err }
+	aead, err := s.aead()
+	if err != nil { return "", err }
+	nonce := make([]byte, aead.NonceSize())
+	if _, err := rand.Read(nonce); err != nil { return "", err }
+	sealed := aead.Seal(nil, nonce, payload, []byte("ELDAHEHA-PLAYBACK-TICKET-v1"))
+	combined := append(nonce, sealed...)
+	return base64.RawURLEncoding.EncodeToString(combined), nil
 }
 
 func (s *Server) verify(token string) (Claims, error) {
 	var claims Claims
-	parts := strings.Split(token, ".")
-	if len(parts) != 2 || len(parts[0]) > 3000 || len(parts[1]) > 128 {
-		return claims, errors.New("malformed token")
-	}
-	mac := hmac.New(sha256.New, s.signingKey)
-	_, _ = mac.Write([]byte(parts[0]))
-	expected := mac.Sum(nil)
-	actual, err := base64.RawURLEncoding.DecodeString(parts[1])
-	if err != nil || !hmac.Equal(actual, expected) {
-		return claims, errors.New("invalid signature")
-	}
-	payload, err := base64.RawURLEncoding.DecodeString(parts[0])
-	if err != nil || json.Unmarshal(payload, &claims) != nil {
-		return claims, errors.New("invalid payload")
-	}
+	if len(token) > 4096 { return claims, errors.New("token too large") }
+	combined, err := base64.RawURLEncoding.DecodeString(token)
+	if err != nil { return claims, errors.New("malformed token") }
+	aead, err := s.aead()
+	if err != nil { return claims, err }
+	if len(combined) < aead.NonceSize()+aead.Overhead() { return claims, errors.New("malformed token") }
+	nonce, ciphertext := combined[:aead.NonceSize()], combined[aead.NonceSize():]
+	payload, err := aead.Open(nil, nonce, ciphertext, []byte("ELDAHEHA-PLAYBACK-TICKET-v1"))
+	if err != nil { return claims, errors.New("invalid ticket authentication") }
+	if json.Unmarshal(payload, &claims) != nil { return claims, errors.New("invalid payload") }
 	now := time.Now().Unix()
 	if claims.Subject < 1 || claims.CourseID < 1 || claims.AssetKey == "" || claims.Expires <= now || claims.IssuedAt > now+30 || claims.Expires-claims.IssuedAt > 180 || claims.TokenID == "" {
 		return Claims{}, errors.New("expired or invalid claims")
