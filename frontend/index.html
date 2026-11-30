@@ -75,6 +75,13 @@
     <section class="account account-panel" id="account">
       <div class="account-intro"><span class="eyebrow">YOUR LEARNING SPACE</span><h2>حسابك على الدحيحة</h2><p id="auth-status">سجّل الدخول أو أنشئ حساب طالب جديد.</p><button id="logout" class="quiet-btn hidden" type="button">تسجيل الخروج</button></div>
       <div class="account-forms">
+        <form id="server-form" class="form-card">
+          <h3>إعداد اتصال المنصة</h3>
+          <p class="server-help">لنسخ Android وWindows، أدخل رابط خادم الدحيحة بعد نشره. يجب أن يبدأ بـ HTTPS.</p>
+          <label for="server-url">رابط API</label><input id="server-url" type="url" inputmode="url" placeholder="https://academy.example.com" autocomplete="url">
+          <button class="primary-btn" type="submit">حفظ الاتصال</button>
+          <small id="server-status" class="server-status">اتصال الويب يستخدم نفس النطاق تلقائيًا.</small>
+        </form>
         <form id="auth-form" class="form-card">
           <h3>الدخول أو إنشاء حساب</h3>
           <label for="email">البريد الإلكتروني</label><input id="email" type="email" autocomplete="email" required maxlength="320">
