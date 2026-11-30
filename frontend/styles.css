@@ -30,3 +30,7 @@
 
 .server-help{font-size:11px!important;margin:0 0 4px!important}
 .server-status{font-size:11px;color:var(--muted);line-height:1.7}
+
+.payment-note{display:block;margin-top:14px;color:var(--muted);font-size:11px}
+.course-enroll{display:inline-flex;margin-top:14px;color:var(--gold);cursor:pointer;border:1px solid var(--line);border-radius:8px;padding:8px 12px;background:transparent;font:inherit}
+.course-enroll:disabled{opacity:.55;cursor:default}
