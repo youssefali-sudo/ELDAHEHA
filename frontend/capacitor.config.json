@@ -1,0 +1,8 @@
+{
+  "appId": "com.eldaheha.academy",
+  "appName": "الدحيحة",
+  "webDir": ".",
+  "server": {
+    "androidScheme": "https"
+  }
+}
