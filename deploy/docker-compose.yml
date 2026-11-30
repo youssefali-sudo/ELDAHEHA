@@ -31,11 +31,14 @@ services:
       DATA_ENCRYPTION_KEY_B64: ${DATA_ENCRYPTION_KEY_B64:?Set DATA_ENCRYPTION_KEY_B64 in deploy/.env}
       MEDIA_SERVICE_URL: http://media:8080
       MEDIA_INTERNAL_KEY: ${MEDIA_INTERNAL_KEY:?Set MEDIA_INTERNAL_KEY in deploy/.env}
+      MEDIA_STORAGE_DIR: /var/lib/eldaheha/media
     depends_on:
       db:
         condition: service_healthy
       media:
         condition: service_started
+    volumes:
+      - media_data:/var/lib/eldaheha/media
     expose:
       - "8000"
     networks:
@@ -94,6 +97,7 @@ services:
 
 volumes:
   postgres_data:
+  media_data:
   caddy_data:
   caddy_config:
 
