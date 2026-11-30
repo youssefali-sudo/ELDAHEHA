@@ -27,3 +27,6 @@
 .video-watermark{position:absolute;top:18%;right:8%;z-index:2;max-width:84%;padding:7px 12px;border:1px solid rgba(255,255,255,.2);border-radius:7px;background:rgba(0,0,0,.35);color:rgba(255,255,255,.62);font:600 11px Arial,sans-serif;letter-spacing:.4px;text-shadow:0 1px 3px #000;pointer-events:none;user-select:none;animation:watermark-drift 17s ease-in-out infinite alternate}
 @keyframes watermark-drift{0%{top:14%;right:7%}25%{top:75%;right:10%}50%{top:60%;right:68%}75%{top:18%;right:58%}100%{top:76%;right:42%}}
 @media(prefers-reduced-motion:reduce){.video-watermark{animation:none}}
+
+.server-help{font-size:11px!important;margin:0 0 4px!important}
+.server-status{font-size:11px;color:var(--muted);line-height:1.7}
