@@ -6,5 +6,16 @@
         Referrer-Policy "strict-origin-when-cross-origin"
         -Server
     }
-    reverse_proxy api:8000
+
+    handle /api/* {
+        reverse_proxy api:8000
+    }
+
+    handle /health {
+        reverse_proxy api:8000
+    }
+
+    handle {
+        reverse_proxy web:80
+    }
 }
