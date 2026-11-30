@@ -1,7 +1,7 @@
 const API_BASE_KEY = "eldaheha_api_base";
 const apiBase = () => {
   const saved = localStorage.getItem(API_BASE_KEY);
-  if (saved) return saved.replace(/\\/+$/, "");
+  if (saved) return saved.replace(/\/+$/, "");
   if (["http:", "https:"].includes(window.location.protocol)) return window.location.origin;
   return "";
 };
