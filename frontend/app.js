@@ -216,7 +216,7 @@ async function loadLessons() {
         uploadLabel.textContent = "رفع فيديو";
         const upload = document.createElement("input");
         upload.type = "file";
-        upload.accept = "video/mp4,video/webm";
+        upload.accept = "video/mp4";
         upload.className = "lesson-upload";
         upload.addEventListener("change", () => uploadLessonVideo(lesson.id, upload));
         uploadLabel.append(upload);
