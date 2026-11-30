@@ -61,7 +61,7 @@ def test_instructor_can_publish_course_and_add_lessons(monkeypatch, tmp_path):
 
             from app.api import video_upload_routes
             monkeypatch.setattr(video_upload_routes, "_encryption_key", lambda: b"k" * 32)
-            video_bytes = b"\\x00\\x00\\x00\\x18ftypmp42" + b"test-video-payload"
+            video_bytes = b"\x00\x00\x00\x18ftypmp42" + b"test-video-payload"
             uploaded = client.post(
                 f"/api/v1/lessons/{lesson.json()['id']}/video",
                 headers=headers,
