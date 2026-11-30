@@ -44,7 +44,11 @@
 - `POST /api/v1/instructors/apply`: تحويل حساب الطالب إلى مدرس وإنشاء ملف مدرس نشط.
 - `POST /api/v1/courses`: نشر كورس جديد للمدرس مباشرة.
 - `GET /api/v1/courses` و`GET /api/v1/courses/{id}`: كتالوج الكورسات المنشورة.
-- `POST /api/v1/courses/{id}/lessons` و`GET /api/v1/courses/{id}/lessons`: إدارة الدروس وعرض بياناتها العامة دون كشف مفاتيح الفيديو.\n- `POST /api/v1/lessons/{id}/playback-ticket`: إصدار تذكرة تشغيل قصيرة العمر بعد التحقق من صلاحية الطالب أو كون الدرس معاينة عامة.
+- `POST /api/v1/courses/{id}/lessons` و`GET /api/v1/courses/{id}/lessons`: إدارة الدروس وعرض بياناتها العامة دون كشف مفاتيح الفيديو.
+- `POST /api/v1/lessons/{id}/video`: رفع MP4 مشفر للمدرس المالك أو الإدارة، حتى 500 MB.
+- `POST /api/v1/lessons/{id}/playback-ticket`: إصدار تذكرة تشغيل قصيرة العمر بعد التحقق من الصلاحية.
+- `GET /api/v1/media/stream?token=...`: بث الفيديو بعد التحقق من التذكرة وإعادة فحص الحساب والالتحاق.
+- `POST /api/v1/courses/{id}/enroll`: التحاق الطالب بالكورسات المجانية؛ الكورسات المدفوعة تنتظر ربط بوابة دفع.
 - التسجيل العام ينشئ دور `student` فقط؛ لا يمكن اختيار `instructor` أو `admin` من الطلب العام.
 - التحقق من الدور والحساب النشط يتم من قاعدة البيانات عند كل طلب محمي.
 - الأدوار المعرفة: `student` و`instructor` و`admin`.
