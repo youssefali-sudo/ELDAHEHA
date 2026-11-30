@@ -39,6 +39,18 @@ services:
     security_opt:
       - no-new-privileges:true
 
+  web:
+    image: nginx:1.27-alpine
+    restart: unless-stopped
+    volumes:
+      - ../frontend:/usr/share/nginx/html:ro
+    expose:
+      - "80"
+    networks:
+      - internal
+    security_opt:
+      - no-new-privileges:true
+
   caddy:
     image: caddy:2-alpine
     restart: unless-stopped
@@ -54,6 +66,7 @@ services:
       - caddy_config:/config
     depends_on:
       - api
+      - web
     networks:
       - internal
     security_opt:
