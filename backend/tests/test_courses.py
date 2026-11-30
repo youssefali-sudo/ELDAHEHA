@@ -80,6 +80,28 @@ def test_instructor_can_publish_course_and_add_lessons(monkeypatch, tmp_path):
             public_lessons = client.get(f"/api/v1/courses/{course_id}/lessons")
             assert public_lessons.status_code == 200
             assert "video_asset_key" not in public_lessons.json()[0]
+
+            paid_attempt = client.post(f"/api/v1/courses/{course_id}/enroll", headers=headers)
+            assert paid_attempt.status_code == 403
+
+            free_course = client.post("/api/v1/courses", headers=headers, json={
+                "title": "Free Starter", "subject": "Math", "grade_level": "Secondary", "price": 0
+            })
+            assert free_course.status_code == 201
+            student_register = client.post("/api/v1/auth/register", json={
+                "email": "student@example.com", "password": "another-strong-password"
+            })
+            assert student_register.status_code == 201
+            student_login = client.post("/api/v1/auth/login", json={
+                "email": "student@example.com", "password": "another-strong-password"
+            })
+            student_headers = {"Authorization": f"Bearer {student_login.json()['access_token']}"}
+            enrolled = client.post(f"/api/v1/courses/{free_course.json()['id']}/enroll", headers=student_headers)
+            assert enrolled.status_code == 201
+            assert enrolled.json()["enrolled"] is True
+            duplicate = client.post(f"/api/v1/courses/{free_course.json()['id']}/enroll", headers=student_headers)
+            assert duplicate.status_code == 201
+            assert duplicate.json()["already_enrolled"] is True
     finally:
         app.dependency_overrides.clear()
         Base.metadata.drop_all(bind=engine)
