@@ -12,6 +12,7 @@ class Settings(BaseSettings):
     data_encryption_key_b64: str | None = None
     media_service_url: str = "http://media:8080"
     media_internal_key: str | None = None
+    media_signing_key: str | None = None
     media_storage_dir: str = "/var/lib/eldaheha/media"
 
     model_config = SettingsConfigDict(
@@ -29,6 +30,10 @@ class Settings(BaseSettings):
                 raise ValueError("Production requires a JWT_SECRET_KEY of at least 32 bytes")
             if not self.media_internal_key or len(self.media_internal_key.encode("utf-8")) < 32:
                 raise ValueError("Production requires a MEDIA_INTERNAL_KEY of at least 32 bytes")
+            if not self.media_signing_key or len(self.media_signing_key.encode("utf-8")) != 32:
+                raise ValueError("Production requires a MEDIA_SIGNING_KEY of exactly 32 bytes")
+            if not self.data_encryption_key_b64:
+                raise ValueError("Production requires DATA_ENCRYPTION_KEY_B64")
         return self
 
 
