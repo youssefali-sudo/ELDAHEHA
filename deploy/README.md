@@ -26,7 +26,9 @@ Edit `deploy/.env` and set:
 - `DOMAIN`: the DNS name pointing to this VPS.
 - `POSTGRES_PASSWORD`: a unique long random password.
 - `JWT_SECRET_KEY`: a unique random secret with at least 32 bytes.
-- `DATA_ENCRYPTION_KEY_B64`: Base64 encoding of a cryptographically random 32-byte key for stored media.\n- `MEDIA_INTERNAL_KEY`: a separate random secret of at least 32 bytes shared only by API and Go media service.\n- `MEDIA_SIGNING_KEY`: exactly 32 random bytes for AES-256-GCM playback tickets; keep it separate from the storage key.
+- `DATA_ENCRYPTION_KEY_B64`: Base64 encoding of a cryptographically random 32-byte key for stored media.
+- `MEDIA_INTERNAL_KEY`: a separate random secret of at least 32 bytes shared only by API and Go media service.
+- `MEDIA_SIGNING_KEY`: exactly 32 random bytes for AES-256-GCM playback tickets; keep it separate from the storage key.
 
 Generate values on the VPS with a trusted cryptographic random generator. Keep `deploy/.env` private, restrict its permissions (for example `chmod 600 deploy/.env`), and never commit it.
 
