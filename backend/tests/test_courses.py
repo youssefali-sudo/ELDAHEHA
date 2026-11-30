@@ -51,6 +51,12 @@ def test_instructor_can_publish_course_and_add_lessons(monkeypatch):
                 "title": "Introduction", "position": 1, "duration_seconds": 600
             })
             assert lesson.status_code == 201
+            ticket = client.post(
+                f"/api/v1/lessons/{lesson.json()['id']}/playback-ticket",
+                headers=headers,
+            )
+            assert ticket.status_code == 404
+            assert ticket.json()["detail"] == "Video is not available for this lesson"
 
             public_list = client.get("/api/v1/courses")
             assert public_list.status_code == 200
