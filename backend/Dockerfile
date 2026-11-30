@@ -17,7 +17,8 @@ COPY migrations ./migrations
 COPY alembic.ini ./
 
 RUN useradd --create-home --uid 10001 appuser \
-    && chown -R appuser:appuser /app
+    && mkdir -p /var/lib/eldaheha/media \
+    && chown -R appuser:appuser /app /var/lib/eldaheha
 USER appuser
 
 EXPOSE 8000
