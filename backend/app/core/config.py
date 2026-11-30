@@ -1,10 +1,14 @@
 from functools import lru_cache
+
+from pydantic import model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
 class Settings(BaseSettings):
     app_name: str = "ELDAHEHA API"
     app_env: str = "development"
+    database_url: str = "sqlite:///./eldaheha.db"
+    jwt_secret_key: str | None = None
     data_encryption_key_b64: str | None = None
 
     model_config = SettingsConfigDict(
@@ -12,6 +16,15 @@ class Settings(BaseSettings):
         env_file_encoding="utf-8",
         extra="ignore",
     )
+
+    @model_validator(mode="after")
+    def production_secrets_are_configured(self):
+        if self.app_env.lower() == "production":
+            if not self.database_url.startswith(("postgresql://", "postgresql+psycopg://")):
+                raise ValueError("Production must use PostgreSQL via DATABASE_URL")
+            if not self.jwt_secret_key or len(self.jwt_secret_key.encode("utf-8")) < 32:
+                raise ValueError("Production requires a JWT_SECRET_KEY of at least 32 bytes")
+        return self
 
 
 @lru_cache
