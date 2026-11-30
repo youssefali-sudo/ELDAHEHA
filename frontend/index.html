@@ -32,7 +32,7 @@
           <a class="primary-btn" href="#tracks">اكتشف المسارات <span>←</span></a>
           <a class="quiet-btn" href="#how">اعرف المنصة</a>
         </div>
-        <div class="hero-note"><span class="dot"></span> واجهة تجريبية — خدمات الحسابات والمحتوى قيد البناء</div>
+        <div class="hero-note"><span class="dot"></span> سوق تعليمي متعدد المدرسين — النسخة التأسيسية</div>
       </div>
       <div class="hero-art" aria-label="تصميم تعليمي تجريدي">
         <div class="orbit orbit-one"></div><div class="orbit orbit-two"></div>
@@ -47,17 +47,42 @@
     </section>
 
     <section class="section" id="tracks">
-      <div class="section-heading"><div><span class="eyebrow">ابدأ رحلتك</span><h2>كل اللي تحتاجه، <em>في مكان واحد.</em></h2></div><p>مساحة جاهزة لاستقبال المسارات والكورسات بعد ربط خدمات المنصة.</p></div>
+      <div class="section-heading"><div><span class="eyebrow">ابدأ رحلتك</span><h2>اكتشف <em>الكورسات.</em></h2></div><p>تصفح الكورسات المنشورة من المدرسين على الدحيحة.</p></div>
       <div class="feature-grid">
         <article class="feature feature-main"><span class="feature-icon">▣</span><small>01 / STUDENTS</small><h3>رحلتك التعليمية</h3><p>تابع كورساتك وتقدمك وموادك التعليمية من لوحة واحدة.</p><span class="feature-arrow">↙</span></article>
         <article class="feature"><span class="feature-icon">✳</span><small>02 / INSTRUCTORS</small><h3>مساحة المدرس</h3><p>إدارة الكورسات والدروس ومتابعة المبيعات.</p><span class="feature-arrow">↙</span></article>
         <article class="feature"><span class="feature-icon">⌘</span><small>03 / PLATFORM</small><h3>إدارة المنصة</h3><p>أدوات الإدارة والعمولات ومتابعة جودة المحتوى.</p><span class="feature-arrow">↙</span></article>
       </div>
+      <div class="catalog-toolbar"><span class="eyebrow">COURSE MARKETPLACE</span><button id="refresh-courses" class="quiet-btn" type="button">تحديث القائمة ↻</button></div>
+      <div id="course-list" class="course-grid" aria-live="polite"><p class="empty-state">جاري تحميل الكورسات...</p></div>
     </section>
 
-    <section class="how" id="how"><div><span class="eyebrow">BUILT FOR PROGRESS</span><h2>تعليم أوضح.<br><em>وتجربة أبسط.</em></h2></div><p>بنجهّز الدحيحة لتعمل كتجربة ويب قابلة للتثبيت على الأجهزة، مع أساس يسمح بإضافة تطبيقات Android وWindows لاحقًا.</p></section>
+    <section class="how" id="how"><div><span class="eyebrow">BUILT FOR PROGRESS</span><h2>تعليم أوضح.<br><em>وتجربة أبسط.</em></h2></div><p>منصة واحدة للطلاب والمدرسين، مع نشر مباشر للكورسات وتجربة قابلة للتثبيت على أجهزتك.</p></section>
 
-    <section class="account" id="account"><div><span class="eyebrow">قريبًا</span><h2>حسابك على الدحيحة</h2><p>تسجيل الدخول وإنشاء الحساب هيتفعّلوا بعد توصيل قاعدة البيانات وخدمة الهوية.</p></div><button id="notify" class="primary-btn" type="button">فهمت <span>✓</span></button></section>
+    <section class="account account-panel" id="account">
+      <div class="account-intro"><span class="eyebrow">YOUR LEARNING SPACE</span><h2>حسابك على الدحيحة</h2><p id="auth-status">سجّل الدخول أو أنشئ حساب طالب جديد.</p><button id="logout" class="quiet-btn hidden" type="button">تسجيل الخروج</button></div>
+      <div class="account-forms">
+        <form id="auth-form" class="form-card">
+          <h3>الدخول أو إنشاء حساب</h3>
+          <label for="email">البريد الإلكتروني</label><input id="email" type="email" autocomplete="email" required maxlength="320">
+          <label for="password">كلمة المرور</label><input id="password" type="password" autocomplete="current-password" minlength="10" required maxlength="128">
+          <div class="form-actions"><button class="primary-btn" type="submit" name="mode" value="login">تسجيل الدخول</button><button class="quiet-btn" type="button" id="register">إنشاء حساب</button></div>
+        </form>
+        <form id="instructor-form" class="form-card hidden">
+          <h3>ابدأ كمدرس</h3><label for="instructor-name">اسم العرض</label><input id="instructor-name" required maxlength="120">
+          <label for="instructor-bio">نبذة قصيرة</label><textarea id="instructor-bio" rows="3" maxlength="2000"></textarea>
+          <button class="primary-btn" type="submit">تفعيل مساحة المدرس</button>
+        </form>
+        <form id="course-form" class="form-card hidden">
+          <h3>انشر كورس جديد</h3><label for="course-title">اسم الكورس</label><input id="course-title" required minlength="3" maxlength="180">
+          <label for="course-subject">المادة</label><input id="course-subject" maxlength="100">
+          <label for="course-grade">المرحلة الدراسية</label><input id="course-grade" maxlength="80">
+          <label for="course-price">السعر بالجنيه</label><input id="course-price" type="number" min="0" max="1000000" step="0.01" required>
+          <label for="course-description">وصف الكورس</label><textarea id="course-description" rows="3" maxlength="12000"></textarea>
+          <button class="primary-btn" type="submit">نشر الكورس</button>
+        </form>
+      </div>
+    </section>
   </main>
 
   <footer id="about"><a class="brand" href="/"><span class="brand-mark">ذ</span><span><strong>الدحيحة</strong><small>ELDAHEHA ACADEMY</small></span></a><span>© <span id="year"></span> ELDAHEHA. جميع الحقوق محفوظة.</span><span class="footer-status"><i></i> نسخة تأسيسية</span></footer>
