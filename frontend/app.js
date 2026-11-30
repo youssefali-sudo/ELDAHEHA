@@ -183,7 +183,11 @@ async function loadLessons() {
   const list = $("lesson-list");
   list.textContent = "جاري تحميل الدروس...";
   try {
-    const lessons = await request(`/api/v1/courses/${activeCourse}/lessons`);
+    const [lessons, course] = await Promise.all([
+      request(`/api/v1/courses/${activeCourse}/lessons`),
+      request(`/api/v1/courses/${activeCourse}`)
+    ]);
+    $("lesson-position").value = String(lessons.reduce((max, lesson) => Math.max(max, lesson.position), 0) + 1);
     list.replaceChildren();
     if (!lessons.length) {
       const empty = document.createElement("p");
@@ -209,7 +213,6 @@ async function loadLessons() {
       play.textContent = "تشغيل";
       play.addEventListener("click", () => playLesson(lesson.id));
       actions.append(play);
-      const course = await request(`/api/v1/courses/${activeCourse}`);
       if (currentUser && (currentUser.role === "admin" || currentUser.id === course.instructor_id)) {
         const uploadLabel = document.createElement("label");
         uploadLabel.className = "upload-label";
