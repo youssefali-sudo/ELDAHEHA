@@ -1,3 +1,5 @@
+import base64
+import binascii
 from functools import lru_cache
 
 from pydantic import model_validator
@@ -35,6 +37,12 @@ class Settings(BaseSettings):
                 raise ValueError("Production requires a MEDIA_SIGNING_KEY of exactly 32 bytes")
             if not self.data_encryption_key_b64:
                 raise ValueError("Production requires DATA_ENCRYPTION_KEY_B64")
+            try:
+                encryption_key = base64.b64decode(self.data_encryption_key_b64, validate=True)
+            except (binascii.Error, ValueError) as exc:
+                raise ValueError("DATA_ENCRYPTION_KEY_B64 must be valid Base64") from exc
+            if len(encryption_key) != 32:
+                raise ValueError("DATA_ENCRYPTION_KEY_B64 must decode to exactly 32 bytes")
         return self
 
 
