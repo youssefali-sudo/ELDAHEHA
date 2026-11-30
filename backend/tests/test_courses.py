@@ -7,8 +7,9 @@ from app.db import Base, get_db
 from app.main import app
 
 
-def test_instructor_can_publish_course_and_add_lessons(monkeypatch):
+def test_instructor_can_publish_course_and_add_lessons(monkeypatch, tmp_path):
     monkeypatch.setenv("JWT_SECRET_KEY", "test-only-secret-key-that-is-long-enough-32-bytes")
+    monkeypatch.setenv("MEDIA_STORAGE_DIR", str(tmp_path))
     from app.core.config import get_settings
     get_settings.cache_clear()
     engine = create_engine("sqlite://", connect_args={"check_same_thread": False}, poolclass=StaticPool)
@@ -57,6 +58,20 @@ def test_instructor_can_publish_course_and_add_lessons(monkeypatch):
             )
             assert ticket.status_code == 404
             assert ticket.json()["detail"] == "Video is not available for this lesson"
+
+            from app.api import video_upload_routes
+            monkeypatch.setattr(video_upload_routes, "_encryption_key", lambda: b"k" * 32)
+            video_bytes = b"\\x00\\x00\\x00\\x18ftypmp42" + b"test-video-payload"
+            uploaded = client.post(
+                f"/api/v1/lessons/{lesson.json()['id']}/video",
+                headers=headers,
+                files={"file": ("lesson.mp4", video_bytes, "video/mp4")},
+            )
+            assert uploaded.status_code == 201, uploaded.text
+            asset_key = uploaded.json()["asset_key"]
+            encrypted_file = tmp_path / f"{asset_key}.enc"
+            assert encrypted_file.exists()
+            assert video_bytes not in encrypted_file.read_bytes()
 
             public_list = client.get("/api/v1/courses")
             assert public_list.status_code == 200
