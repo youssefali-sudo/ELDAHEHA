@@ -1,0 +1,41 @@
+name: Go media service tests
+
+on:
+  push:
+    paths:
+      - "media-service/**"
+      - ".github/workflows/media-service-tests.yml"
+  pull_request:
+    paths:
+      - "media-service/**"
+      - ".github/workflows/media-service-tests.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: media-service
+    steps:
+      - name: Download source archive
+        working-directory: ${{ github.workspace }}
+        env:
+          SOURCE_REPOSITORY: ${{ github.event.pull_request.head.repo.full_name || github.repository }}
+          SOURCE_REF: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          curl --fail --location --silent --show-error \
+            "https://codeload.github.com/${SOURCE_REPOSITORY}/zip/${SOURCE_REF}" \
+            --output "${RUNNER_TEMP}/eldaheha-source.zip"
+          unzip -q "${RUNNER_TEMP}/eldaheha-source.zip" -d "${RUNNER_TEMP}/eldaheha-source"
+          source_dir="$(find "${RUNNER_TEMP}/eldaheha-source" -mindepth 1 -maxdepth 1 -type d -print -quit)"
+          cp -a "${source_dir}/." "${GITHUB_WORKSPACE}/"
+      - uses: actions/setup-go@v5
+        with:
+          go-version: "1.23"
+      - name: Run Go tests
+        run: go test ./...
+      - name: Run Go vet
+        run: go vet ./...
