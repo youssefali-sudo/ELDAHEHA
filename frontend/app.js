@@ -1,4 +1,10 @@
-const API = "";
+const API_BASE_KEY = "eldaheha_api_base";
+const apiBase = () => {
+  const saved = localStorage.getItem(API_BASE_KEY);
+  if (saved) return saved.replace(/\\/+$/, "");
+  if (["http:", "https:"].includes(window.location.protocol)) return window.location.origin;
+  return "";
+};
 const TOKEN_KEY = "eldaheha_access_token";
 const $ = (id) => document.getElementById(id);
 const token = () => sessionStorage.getItem(TOKEN_KEY);
@@ -8,10 +14,12 @@ let activeCourse = null;
 $("year").textContent = new Date().getFullYear();
 
 async function request(path, options = {}) {
+  const base = apiBase();
+  if (!base) throw new Error("اضبط رابط API من إعدادات الاتصال أولًا.");
   const headers = new Headers(options.headers || {});
   if (options.body) headers.set("Content-Type", "application/json");
   if (token()) headers.set("Authorization", `Bearer ${token()}`);
-  const response = await fetch(API + path, { ...options, headers });
+  const response = await fetch(base + path, { ...options, headers });
   const data = response.status === 204 ? null : await response.json().catch(() => null);
   if (!response.ok) throw new Error(data?.detail || "حصل خطأ. حاول مرة تانية.");
   return data;
@@ -244,7 +252,9 @@ async function uploadLessonVideo(lessonId, input) {
   const data = new FormData();
   data.append("file", file);
   try {
-    const response = await fetch(`/api/v1/lessons/${lessonId}/video`, {
+    const base = apiBase();
+    if (!base) throw new Error("اضبط رابط API من إعدادات الاتصال أولًا.");
+    const response = await fetch(`${base}/api/v1/lessons/${lessonId}/video`, {
       method: "POST",
       headers: { Authorization: `Bearer ${token()}` },
       body: data
@@ -270,7 +280,7 @@ async function playLesson(lessonId) {
     video.playsInline = true;
     video.preload = "metadata";
     video.referrerPolicy = "no-referrer";
-    video.src = `/api/v1/media/stream?token=${encodeURIComponent(ticket.token)}`;
+    video.src = `${apiBase()}/api/v1/media/stream?token=${encodeURIComponent(ticket.token)}`;
     const playerFrame = document.createElement("div");
     playerFrame.className = "player-frame";
     const watermark = document.createElement("div");
@@ -338,6 +348,31 @@ async function restoreSession() {
     updateAccount(null);
   }
 }
+
+
+const serverInput = $("server-url");
+const serverStatus = $("server-status");
+if (serverInput) {
+  serverInput.value = localStorage.getItem(API_BASE_KEY) || (["http:", "https:"].includes(location.protocol) ? location.origin : "");
+  serverStatus.textContent = apiBase() ? `الخادم الحالي: ${apiBase()}` : "لم يتم ضبط عنوان الخادم بعد.";
+}
+$("server-form").addEventListener("submit", (event) => {
+  event.preventDefault();
+  const raw = serverInput.value.trim();
+  try {
+    const parsed = new URL(raw);
+    const localDevelopment = parsed.protocol === "http:" && ["localhost", "127.0.0.1"].includes(parsed.hostname);
+    if ((parsed.protocol !== "https:" && !localDevelopment) || parsed.pathname !== "/" || parsed.search || parsed.hash || parsed.username || parsed.password) {
+      throw new Error("استخدم عنوان HTTPS أساسيًا دون مسارات. HTTP مسموح فقط لـ localhost.");
+    }
+    localStorage.setItem(API_BASE_KEY, parsed.origin);
+    serverStatus.textContent = `تم حفظ عنوان الخادم: ${parsed.origin}`;
+    showStatus("تم حفظ إعداد الاتصال. سجّل الدخول من جديد إذا لزم الأمر.");
+  } catch (error) {
+    serverStatus.textContent = error.message || "رابط غير صالح.";
+    serverStatus.classList.add("error-text");
+  }
+});
 
 loadCourses();
 restoreSession();
