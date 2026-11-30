@@ -31,6 +31,7 @@ services:
       DATA_ENCRYPTION_KEY_B64: ${DATA_ENCRYPTION_KEY_B64:?Set DATA_ENCRYPTION_KEY_B64 in deploy/.env}
       MEDIA_SERVICE_URL: http://media:8080
       MEDIA_INTERNAL_KEY: ${MEDIA_INTERNAL_KEY:?Set MEDIA_INTERNAL_KEY in deploy/.env}
+      MEDIA_SIGNING_KEY: ${MEDIA_SIGNING_KEY:?Set MEDIA_SIGNING_KEY in deploy/.env}
       MEDIA_STORAGE_DIR: /var/lib/eldaheha/media
     depends_on:
       db:
