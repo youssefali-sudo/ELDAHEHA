@@ -1,14 +1,16 @@
 from fastapi import FastAPI
 
+from app.api.auth_routes import router as auth_router
 from app.core.config import get_settings
 
 settings = get_settings()
 app = FastAPI(
     title=settings.app_name,
-    version="0.1.0",
+    version="0.2.0",
     docs_url="/docs" if settings.app_env != "production" else None,
     redoc_url=None,
 )
+app.include_router(auth_router)
 
 
 @app.get("/health", tags=["system"])
