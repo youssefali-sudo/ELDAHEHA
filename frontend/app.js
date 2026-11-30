@@ -271,9 +271,16 @@ async function playLesson(lessonId) {
     video.preload = "metadata";
     video.referrerPolicy = "no-referrer";
     video.src = `/api/v1/media/stream?token=${encodeURIComponent(ticket.token)}`;
+    const playerFrame = document.createElement("div");
+    playerFrame.className = "player-frame";
+    const watermark = document.createElement("div");
+    watermark.className = "video-watermark";
+    const viewerId = currentUser?.id ? String(currentUser.id) : "STUDENT";
+    watermark.textContent = `ELDAHEHA • ID ${viewerId} • ${new Date().toLocaleString("ar-EG")}`;
+    playerFrame.append(video, watermark);
     const note = document.createElement("p");
-    note.textContent = "رابط التشغيل مؤقت. قد تحتاج إلى إعادة فتح الدرس بعد انتهاء صلاحيته.";
-    area.append(video, note);
+    note.textContent = "علامة مائية ظاهرة للتقليل من إعادة النشر. لا يمكنها منع تصوير الشاشة بكاميرا خارجية.";
+    area.append(playerFrame, note);
     area.classList.remove("hidden");
     area.scrollIntoView({ behavior: "smooth", block: "center" });
     await video.play().catch(() => {});
