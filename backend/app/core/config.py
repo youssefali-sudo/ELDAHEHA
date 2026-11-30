@@ -12,6 +12,7 @@ class Settings(BaseSettings):
     data_encryption_key_b64: str | None = None
     media_service_url: str = "http://media:8080"
     media_internal_key: str | None = None
+    media_storage_dir: str = "/var/lib/eldaheha/media"
 
     model_config = SettingsConfigDict(
         env_file=".env",
