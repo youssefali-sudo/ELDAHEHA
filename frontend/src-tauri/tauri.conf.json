@@ -4,7 +4,7 @@
   "version": "1.0.0",
   "identifier": "com.eldaheha.academy",
   "build": {
-    "frontendDist": ".."
+    "frontendDist": "../www"
   },
   "app": {
     "windows": [
@@ -23,6 +23,9 @@
   },
   "bundle": {
     "active": true,
-    "targets": ["msi", "nsis"]
+    "targets": [
+      "msi",
+      "nsis"
+    ]
   }
 }
