@@ -1,0 +1,66 @@
+from fastapi.testclient import TestClient
+from sqlalchemy import create_engine
+from sqlalchemy.orm import sessionmaker
+from sqlalchemy.pool import StaticPool
+
+from app.db import Base, get_db
+from app.main import app
+
+
+def test_instructor_can_publish_course_and_add_lessons(monkeypatch):
+    monkeypatch.setenv("JWT_SECRET_KEY", "test-only-secret-key-that-is-long-enough-32-bytes")
+    from app.core.config import get_settings
+    get_settings.cache_clear()
+    engine = create_engine("sqlite://", connect_args={"check_same_thread": False}, poolclass=StaticPool)
+    TestingSession = sessionmaker(bind=engine, autoflush=False, autocommit=False)
+    Base.metadata.create_all(bind=engine)
+
+    def override_get_db():
+        db = TestingSession()
+        try:
+            yield db
+        finally:
+            db.close()
+
+    app.dependency_overrides[get_db] = override_get_db
+    try:
+        with TestClient(app) as client:
+            created = client.post("/api/v1/auth/register", json={
+                "email": "teacher@example.com", "password": "strong-test-password"
+            })
+            token_response = client.post("/api/v1/auth/login", json={
+                "email": "teacher@example.com", "password": "strong-test-password"
+            })
+            headers = {"Authorization": f"Bearer {token_response.json()['access_token']}"}
+
+            applied = client.post("/api/v1/instructors/apply", headers=headers, json={
+                "display_name": "Teacher", "bio": "Math educator"
+            })
+            assert applied.status_code == 201
+            assert applied.json()["role"] == "instructor"
+            assert applied.json()["instructor_status"] == "active"
+
+            course = client.post("/api/v1/courses", headers=headers, json={
+                "title": "Algebra Basics", "subject": "Math", "grade_level": "Secondary", "price": 120
+            })
+            assert course.status_code == 201
+            course_id = course.json()["id"]
+            assert course.json()["status"] == "published"
+
+            lesson = client.post(f"/api/v1/courses/{course_id}/lessons", headers=headers, json={
+                "title": "Introduction", "position": 1, "duration_seconds": 600
+            })
+            assert lesson.status_code == 201
+
+            public_list = client.get("/api/v1/courses")
+            assert public_list.status_code == 200
+            assert any(item["id"] == course_id for item in public_list.json())
+
+            public_lessons = client.get(f"/api/v1/courses/{course_id}/lessons")
+            assert public_lessons.status_code == 200
+            assert "video_asset_key" not in public_lessons.json()[0]
+    finally:
+        app.dependency_overrides.clear()
+        Base.metadata.drop_all(bind=engine)
+        engine.dispose()
+        get_settings.cache_clear()
