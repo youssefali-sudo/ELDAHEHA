@@ -13,7 +13,7 @@ from sqlalchemy.orm import Session
 from app.core.config import get_settings
 from app.core.security import _encryption_key
 from app.db import get_db
-from app.models import Course, Enrollment, Lesson
+from app.models import Course, Enrollment, Lesson, User
 
 router = APIRouter(prefix="/api/v1/media", tags=["media"])
 CHUNK = 1024 * 1024
@@ -104,6 +104,9 @@ async def stream_media(
     except (httpx.HTTPError, ValueError, KeyError):
         raise HTTPException(status_code=401, detail="Playback ticket is invalid or expired")
 
+    user = db.get(User, claims.get("sub"))
+    if user is None or not user.is_active:
+        raise HTTPException(status_code=401, detail="Account is inactive")
     lesson = db.query(Lesson).filter_by(video_asset_key=claims.get("asset_key")).first()
     if lesson is None or lesson.course_id != claims.get("course_id"):
         raise HTTPException(status_code=404, detail="Media not found")
@@ -116,13 +119,17 @@ async def stream_media(
     user_id = claims.get("sub")
     if not isinstance(user_id, int):
         raise HTTPException(status_code=401, detail="Invalid playback ticket")
-    allowed = lesson.is_preview
-    if not allowed:
+    allowed = user.role == "admin" or user_id == course.instructor_id or lesson.is_preview
+    if not allowed and user.role == "student":
         allowed = db.query(Enrollment).filter_by(student_id=user_id, course_id=course.id).first() is not None
-    if not allowed and user_id != course.instructor_id:
+    if not allowed:
         raise HTTPException(status_code=403, detail="Course enrollment required")
     temp_path, size = _decrypt_to_temp(lesson.video_asset_key, Path(settings.media_storage_dir))
-    start, end = _range(request.headers.get("range"), size)
+    try:
+        start, end = _range(request.headers.get("range"), size)
+    except Exception:
+        Path(temp_path).unlink(missing_ok=True)
+        raise
     length = end - start + 1
 
     def body() -> Iterator[bytes]:
