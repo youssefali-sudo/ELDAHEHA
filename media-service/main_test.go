@@ -10,7 +10,7 @@ import (
 )
 
 func testServer() *Server {
-	return &Server{internalKey: []byte(strings.Repeat("i", 40)), signingKey: []byte(strings.Repeat("s", 40))}
+	return &Server{internalKey: []byte(strings.Repeat("i", 40)), signingKey: []byte(strings.Repeat("s", 32))}
 }
 
 func TestTicketRoundTripAndExpiry(t *testing.T) {
