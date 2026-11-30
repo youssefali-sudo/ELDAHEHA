@@ -132,6 +132,7 @@ $("register").addEventListener("click", async () => {
 
 $("logout").addEventListener("click", () => {
   sessionStorage.removeItem(TOKEN_KEY);
+  clearTimeout(playbackRenewalTimer);
   updateAccount(null);
   showStatus("تم تسجيل الخروج من هذا الجهاز.");
 });
@@ -177,6 +178,7 @@ $("course-form").addEventListener("submit", async (event) => {
 
 
 async function openCourse(courseId, courseTitle) {
+  clearTimeout(playbackRenewalTimer);
   activeCourse = Number(courseId);
   $("lesson-course-title").textContent = courseTitle;
   $("lesson-workspace").classList.remove("hidden");
@@ -288,6 +290,7 @@ async function renewPlayback(video, lessonId, resumeAt = 0) {
   clearTimeout(playbackRenewalTimer);
   const refreshIn = Math.max(5000, (ticket.expires_at - Math.floor(Date.now() / 1000) - 20) * 1000);
   playbackRenewalTimer = setTimeout(() => {
+    if (video.ended || !video.isConnected) return;
     const position = video.currentTime;
     renewPlayback(video, lessonId, position).catch((error) => showStatus(error.message, true));
   }, refreshIn);
