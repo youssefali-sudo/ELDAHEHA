@@ -1,6 +1,7 @@
 from fastapi import FastAPI
 
 from app.api.auth_routes import router as auth_router
+from app.api.course_routes import router as course_router
 from app.core.config import get_settings
 
 settings = get_settings()
@@ -11,6 +12,7 @@ app = FastAPI(
     redoc_url=None,
 )
 app.include_router(auth_router)
+app.include_router(course_router)
 
 
 @app.get("/health", tags=["system"])
