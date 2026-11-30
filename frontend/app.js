@@ -74,7 +74,21 @@ function renderCourses(courses) {
     details.className = "quiet-btn course-open";
     details.dataset.courseId = String(course.id);
     details.textContent = "عرض الدروس ←";
-    card.append(subject, title, description, meta, details);
+    card.append(subject, title, description, meta);
+    if (Number(course.price) === 0) {
+      const enroll = document.createElement("button");
+      enroll.type = "button";
+      enroll.className = "quiet-btn course-enroll";
+      enroll.dataset.courseId = String(course.id);
+      enroll.textContent = "التحاق مجاني";
+      card.append(enroll);
+    } else {
+      const paymentNote = document.createElement("small");
+      paymentNote.className = "payment-note";
+      paymentNote.textContent = "الدفع الإلكتروني قيد التجهيز";
+      card.append(paymentNote);
+    }
+    card.append(details);
     list.append(card);
   }
 }
@@ -325,6 +339,20 @@ async function playLesson(lessonId) {
 }
 
 $("course-list").addEventListener("click", async (event) => {
+  const enrollButton = event.target.closest(".course-enroll");
+  if (enrollButton) {
+    if (!currentUser || currentUser.role !== "student") {
+      showStatus("سجّل الدخول بحساب طالب أولًا للالتحاق بالكورس.", true);
+      return;
+    }
+    try {
+      const result = await request(`/api/v1/courses/${enrollButton.dataset.courseId}/enroll`, { method: "POST" });
+      showStatus(result.already_enrolled ? "أنت ملتحق بهذا الكورس بالفعل." : "تم تسجيل التحاقك بالكورس المجاني.");
+      enrollButton.textContent = "تم الالتحاق";
+      enrollButton.disabled = true;
+    } catch (error) { showStatus(error.message, true); }
+    return;
+  }
   const button = event.target.closest(".course-open");
   if (!button) return;
   const card = button.closest(".course-card");
