@@ -10,6 +10,8 @@ class Settings(BaseSettings):
     database_url: str = "sqlite:///./eldaheha.db"
     jwt_secret_key: str | None = None
     data_encryption_key_b64: str | None = None
+    media_service_url: str = "http://media:8080"
+    media_internal_key: str | None = None
 
     model_config = SettingsConfigDict(
         env_file=".env",
@@ -24,6 +26,8 @@ class Settings(BaseSettings):
                 raise ValueError("Production must use PostgreSQL via DATABASE_URL")
             if not self.jwt_secret_key or len(self.jwt_secret_key.encode("utf-8")) < 32:
                 raise ValueError("Production requires a JWT_SECRET_KEY of at least 32 bytes")
+            if not self.media_internal_key or len(self.media_internal_key.encode("utf-8")) < 32:
+                raise ValueError("Production requires a MEDIA_INTERNAL_KEY of at least 32 bytes")
         return self
 
 
