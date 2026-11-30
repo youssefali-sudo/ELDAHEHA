@@ -20,14 +20,16 @@ jobs:
       run:
         working-directory: backend
     steps:
-      # This repository uses SHA-256 Git object IDs, which the current
-      # checkout action's SHA-1 Git client cannot fetch. Use GitHub's
-      # source archive endpoint instead of a Git clone.
+      # This repository uses SHA-256 Git object IDs; use GitHub's archive
+      # endpoint rather than a SHA-1 Git clone.
       - name: Download source archive
         working-directory: ${{ github.workspace }}
+        env:
+          SOURCE_REPOSITORY: ${{ github.event.pull_request.head.repo.full_name || github.repository }}
+          SOURCE_REF: ${{ github.event.pull_request.head.sha || github.sha }}
         run: |
           curl --fail --location --silent --show-error \
-            "https://codeload.github.com/${GITHUB_REPOSITORY}/zip/refs/heads/${GITHUB_REF_NAME}" \
+            "https://codeload.github.com/${SOURCE_REPOSITORY}/zip/${SOURCE_REF}" \
             --output "${RUNNER_TEMP}/eldaheha-source.zip"
           unzip -q "${RUNNER_TEMP}/eldaheha-source.zip" -d "${RUNNER_TEMP}/eldaheha-source"
           source_dir="$(find "${RUNNER_TEMP}/eldaheha-source" -mindepth 1 -maxdepth 1 -type d -print -quit)"
