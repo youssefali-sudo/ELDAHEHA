@@ -96,6 +96,8 @@ def test_instructor_can_publish_course_and_add_lessons(monkeypatch, tmp_path):
                 "email": "student@example.com", "password": "another-strong-password"
             })
             student_headers = {"Authorization": f"Bearer {student_login.json()['access_token']}"}
+            paid_student_attempt = client.post(f"/api/v1/courses/{course_id}/enroll", headers=student_headers)
+            assert paid_student_attempt.status_code == 402
             enrolled = client.post(f"/api/v1/courses/{free_course.json()['id']}/enroll", headers=student_headers)
             assert enrolled.status_code == 201
             assert enrolled.json()["enrolled"] is True
