@@ -2,6 +2,8 @@ const API = "";
 const TOKEN_KEY = "eldaheha_access_token";
 const $ = (id) => document.getElementById(id);
 const token = () => sessionStorage.getItem(TOKEN_KEY);
+let currentUser = null;
+let activeCourse = null;
 
 $("year").textContent = new Date().getFullYear();
 
@@ -22,6 +24,7 @@ function showStatus(message, isError = false) {
 }
 
 function updateAccount(user) {
+  currentUser = user;
   const loggedIn = Boolean(user);
   $("logout").classList.toggle("hidden", !loggedIn);
   $("auth-form").classList.toggle("hidden", loggedIn);
@@ -57,7 +60,12 @@ function renderCourses(courses) {
     const price = document.createElement("strong");
     price.textContent = Number(course.price).toLocaleString("ar-EG", { maximumFractionDigits: 2 }) + " ج.م";
     meta.append(grade, price);
-    card.append(subject, title, description, meta);
+    const details = document.createElement("button");
+    details.type = "button";
+    details.className = "quiet-btn course-open";
+    details.dataset.courseId = String(course.id);
+    details.textContent = "عرض الدروس ←";
+    card.append(subject, title, description, meta, details);
     list.append(card);
   }
 }
@@ -129,7 +137,8 @@ $("instructor-form").addEventListener("submit", async (event) => {
         bio: $("instructor-bio").value.trim() || null
       })
     });
-    updateAccount({ role: "instructor" });
+    const user = await request("/api/v1/auth/me");
+    updateAccount(user);
     showStatus("اتفعّلت مساحة المدرس. تقدر تنشر كورساتك مباشرة.");
   } catch (error) {
     showStatus(error.message, true);
@@ -155,6 +164,153 @@ $("course-form").addEventListener("submit", async (event) => {
   } catch (error) {
     showStatus(error.message, true);
   }
+});
+
+
+async function openCourse(courseId, courseTitle) {
+  activeCourse = Number(courseId);
+  $("lesson-course-title").textContent = courseTitle;
+  $("lesson-workspace").classList.remove("hidden");
+  $("video-player-area").classList.add("hidden");
+  const course = await request(`/api/v1/courses/${activeCourse}`);
+  const canManage = currentUser && (currentUser.role === "admin" || currentUser.id === course.instructor_id);
+  $("lesson-form").classList.toggle("hidden", !canManage);
+  await loadLessons();
+  $("lesson-workspace").scrollIntoView({ behavior: "smooth", block: "start" });
+}
+
+async function loadLessons() {
+  const list = $("lesson-list");
+  list.textContent = "جاري تحميل الدروس...";
+  try {
+    const lessons = await request(`/api/v1/courses/${activeCourse}/lessons`);
+    list.replaceChildren();
+    if (!lessons.length) {
+      const empty = document.createElement("p");
+      empty.className = "empty-state";
+      empty.textContent = "لم تتم إضافة دروس لهذا الكورس بعد.";
+      list.append(empty);
+      return;
+    }
+    for (const lesson of lessons) {
+      const item = document.createElement("article");
+      item.className = "lesson-item";
+      const info = document.createElement("div");
+      const heading = document.createElement("strong");
+      heading.textContent = `${lesson.position}. ${lesson.title}`;
+      const desc = document.createElement("p");
+      desc.textContent = lesson.description || (lesson.is_preview ? "درس معاينة مجاني" : "درس داخل الكورس");
+      info.append(heading, desc);
+      const actions = document.createElement("div");
+      actions.className = "lesson-actions";
+      const play = document.createElement("button");
+      play.type = "button";
+      play.className = "quiet-btn";
+      play.textContent = "تشغيل";
+      play.addEventListener("click", () => playLesson(lesson.id));
+      actions.append(play);
+      const course = await request(`/api/v1/courses/${activeCourse}`);
+      if (currentUser && (currentUser.role === "admin" || currentUser.id === course.instructor_id)) {
+        const uploadLabel = document.createElement("label");
+        uploadLabel.className = "upload-label";
+        uploadLabel.textContent = "رفع فيديو";
+        const upload = document.createElement("input");
+        upload.type = "file";
+        upload.accept = "video/mp4,video/webm";
+        upload.className = "lesson-upload";
+        upload.addEventListener("change", () => uploadLessonVideo(lesson.id, upload));
+        uploadLabel.append(upload);
+        actions.append(uploadLabel);
+      }
+      item.append(info, actions);
+      list.append(item);
+    }
+  } catch (error) {
+    list.textContent = error.message;
+  }
+}
+
+async function uploadLessonVideo(lessonId, input) {
+  const file = input.files?.[0];
+  if (!file) return;
+  if (file.size > 500 * 1024 * 1024) {
+    showStatus("حجم الفيديو أكبر من الحد المسموح (500 ميجابايت).", true);
+    input.value = "";
+    return;
+  }
+  const data = new FormData();
+  data.append("file", file);
+  try {
+    const response = await fetch(`/api/v1/lessons/${lessonId}/video`, {
+      method: "POST",
+      headers: { Authorization: `Bearer ${token()}` },
+      body: data
+    });
+    const result = await response.json().catch(() => null);
+    if (!response.ok) throw new Error(result?.detail || "تعذر رفع الفيديو.");
+    showStatus("تم رفع الفيديو وتشفيره في التخزين الخاص.");
+    await loadLessons();
+  } catch (error) {
+    showStatus(error.message, true);
+  } finally {
+    input.value = "";
+  }
+}
+
+async function playLesson(lessonId) {
+  try {
+    const ticket = await request(`/api/v1/lessons/${lessonId}/playback-ticket`, { method: "POST" });
+    const area = $("video-player-area");
+    area.replaceChildren();
+    const video = document.createElement("video");
+    video.controls = true;
+    video.playsInline = true;
+    video.preload = "metadata";
+    video.referrerPolicy = "no-referrer";
+    video.src = `/api/v1/media/stream?token=${encodeURIComponent(ticket.token)}`;
+    const note = document.createElement("p");
+    note.textContent = "رابط التشغيل مؤقت. قد تحتاج إلى إعادة فتح الدرس بعد انتهاء صلاحيته.";
+    area.append(video, note);
+    area.classList.remove("hidden");
+    area.scrollIntoView({ behavior: "smooth", block: "center" });
+    await video.play().catch(() => {});
+  } catch (error) {
+    showStatus(error.message, true);
+  }
+}
+
+$("course-list").addEventListener("click", async (event) => {
+  const button = event.target.closest(".course-open");
+  if (!button) return;
+  const card = button.closest(".course-card");
+  const title = card.querySelector("h3")?.textContent || "دروس الكورس";
+  try { await openCourse(button.dataset.courseId, title); }
+  catch (error) { showStatus(error.message, true); }
+});
+
+$("lesson-form").addEventListener("submit", async (event) => {
+  event.preventDefault();
+  if (!activeCourse) return;
+  try {
+    await request(`/api/v1/courses/${activeCourse}/lessons`, {
+      method: "POST",
+      body: JSON.stringify({
+        title: $("lesson-title").value.trim(),
+        description: $("lesson-description").value.trim() || null,
+        position: Number($("lesson-position").value),
+        is_preview: $("lesson-preview").checked
+      })
+    });
+    $("lesson-form").reset();
+    $("lesson-position").value = "1";
+    showStatus("تمت إضافة الدرس.");
+    await loadLessons();
+  } catch (error) { showStatus(error.message, true); }
+});
+
+$("close-lessons").addEventListener("click", () => {
+  $("lesson-workspace").classList.add("hidden");
+  $("video-player-area").classList.add("hidden");
 });
 
 $("refresh-courses").addEventListener("click", loadCourses);
