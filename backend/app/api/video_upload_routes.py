@@ -17,11 +17,11 @@ router = APIRouter(prefix="/api/v1", tags=["media"])
 
 MAX_VIDEO_BYTES = 500 * 1024 * 1024
 CHUNK_BYTES = 1024 * 1024
-ALLOWED_TYPES = {"video/mp4", "video/webm"}
+ALLOWED_TYPES = {"video/mp4"}
 
 
 def _valid_video_header(header: bytes) -> bool:
-    return (len(header) >= 12 and header[4:8] == b"ftyp") or header.startswith(bytes.fromhex("1a45dfa3"))
+    return len(header) >= 12 and header[4:8] == b"ftyp"
 
 
 @router.post("/lessons/{lesson_id}/video", status_code=201)
