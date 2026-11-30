@@ -10,6 +10,7 @@ const $ = (id) => document.getElementById(id);
 const token = () => sessionStorage.getItem(TOKEN_KEY);
 let currentUser = null;
 let activeCourse = null;
+let playbackRenewalTimer = null;
 
 $("year").textContent = new Date().getFullYear();
 
@@ -270,9 +271,31 @@ async function uploadLessonVideo(lessonId, input) {
   }
 }
 
+async function requestPlaybackTicket(lessonId) {
+  return request(`/api/v1/lessons/${lessonId}/playback-ticket`, { method: "POST" });
+}
+
+async function renewPlayback(video, lessonId, resumeAt = 0) {
+  const ticket = await requestPlaybackTicket(lessonId);
+  const restore = () => {
+    if (resumeAt > 0 && Number.isFinite(resumeAt)) {
+      try { video.currentTime = resumeAt; } catch {}
+    }
+    video.play().catch(() => {});
+  };
+  video.addEventListener("loadedmetadata", restore, { once: true });
+  video.src = `${apiBase()}/api/v1/media/stream?token=${encodeURIComponent(ticket.token)}`;
+  clearTimeout(playbackRenewalTimer);
+  const refreshIn = Math.max(5000, (ticket.expires_at - Math.floor(Date.now() / 1000) - 20) * 1000);
+  playbackRenewalTimer = setTimeout(() => {
+    const position = video.currentTime;
+    renewPlayback(video, lessonId, position).catch((error) => showStatus(error.message, true));
+  }, refreshIn);
+}
+
 async function playLesson(lessonId) {
   try {
-    const ticket = await request(`/api/v1/lessons/${lessonId}/playback-ticket`, { method: "POST" });
+    clearTimeout(playbackRenewalTimer);
     const area = $("video-player-area");
     area.replaceChildren();
     const video = document.createElement("video");
@@ -280,7 +303,6 @@ async function playLesson(lessonId) {
     video.playsInline = true;
     video.preload = "metadata";
     video.referrerPolicy = "no-referrer";
-    video.src = `${apiBase()}/api/v1/media/stream?token=${encodeURIComponent(ticket.token)}`;
     const playerFrame = document.createElement("div");
     playerFrame.className = "player-frame";
     const watermark = document.createElement("div");
@@ -293,7 +315,7 @@ async function playLesson(lessonId) {
     area.append(playerFrame, note);
     area.classList.remove("hidden");
     area.scrollIntoView({ behavior: "smooth", block: "center" });
-    await video.play().catch(() => {});
+    await renewPlayback(video, lessonId, 0);
   } catch (error) {
     showStatus(error.message, true);
   }
@@ -331,6 +353,7 @@ $("lesson-form").addEventListener("submit", async (event) => {
 $("close-lessons").addEventListener("click", () => {
   $("lesson-workspace").classList.add("hidden");
   $("video-player-area").classList.add("hidden");
+  clearTimeout(playbackRenewalTimer);
 });
 
 $("refresh-courses").addEventListener("click", loadCourses);
@@ -366,6 +389,9 @@ $("server-form").addEventListener("submit", (event) => {
       throw new Error("استخدم عنوان HTTPS أساسيًا دون مسارات. HTTP مسموح فقط لـ localhost.");
     }
     localStorage.setItem(API_BASE_KEY, parsed.origin);
+    serverStatus.classList.remove("error-text");
+    loadCourses();
+    restoreSession();
     serverStatus.textContent = `تم حفظ عنوان الخادم: ${parsed.origin}`;
     showStatus("تم حفظ إعداد الاتصال. سجّل الدخول من جديد إذا لزم الأمر.");
   } catch (error) {
