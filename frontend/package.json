@@ -1,0 +1,19 @@
+{
+  "name": "eldaheha-client",
+  "version": "1.0.0",
+  "private": true,
+  "description": "ELDAHEHA web and Android client",
+  "scripts": {
+    "build": "node -e \"console.log('Static PWA ready for packaging')\"",
+    "android:add": "npx cap add android",
+    "android:sync": "npx cap sync android",
+    "android:open": "npx cap open android"
+  },
+  "dependencies": {
+    "@capacitor/android": "^7.4.0",
+    "@capacitor/core": "^7.4.0"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^7.4.0"
+  }
+}
