@@ -8,7 +8,7 @@ from sqlalchemy.orm import Session
 
 from app.auth import get_current_user
 from app.db import get_db
-from app.models import AuditLog, Course, InstructorProfile, Lesson, User
+from app.models import AuditLog, Course, Enrollment, InstructorProfile, Lesson, User
 
 router = APIRouter(prefix="/api/v1", tags=["courses"])
 
@@ -135,6 +135,30 @@ def list_courses(
     if grade_level:
         query = query.filter(Course.grade_level == grade_level)
     return query.order_by(Course.created_at.desc()).offset(offset).limit(limit).all()
+
+
+
+@router.post("/courses/{course_id}/enroll", status_code=status.HTTP_201_CREATED)
+def enroll_in_free_course(
+    course_id: int,
+    db: Session = Depends(get_db),
+    user: User = Depends(get_current_user),
+):
+    if user.role != "student":
+        raise HTTPException(status_code=403, detail="Student account required")
+    course = db.get(Course, course_id)
+    if course is None or course.status != "published":
+        raise HTTPException(status_code=404, detail="Course not found")
+    if float(course.price) != 0:
+        raise HTTPException(status_code=402, detail="Paid checkout is not enabled until a payment provider is configured")
+    existing = db.query(Enrollment).filter_by(student_id=user.id, course_id=course.id).first()
+    if existing:
+        return {"enrolled": True, "already_enrolled": True, "course_id": course.id}
+    enrollment = Enrollment(student_id=user.id, course_id=course.id)
+    db.add(enrollment)
+    _audit(db, user.id, "course.free_enrolled", "course", course.id)
+    db.commit()
+    return {"enrolled": True, "already_enrolled": False, "course_id": course.id}
 
 
 @router.get("/courses/{course_id}", response_model=CourseOut)
