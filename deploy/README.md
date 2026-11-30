@@ -26,7 +26,7 @@ Edit `deploy/.env` and set:
 - `DOMAIN`: the DNS name pointing to this VPS.
 - `POSTGRES_PASSWORD`: a unique long random password.
 - `JWT_SECRET_KEY`: a unique random secret with at least 32 bytes.
-- `DATA_ENCRYPTION_KEY_B64`: Base64 encoding of a cryptographically random 32-byte key.
+- `DATA_ENCRYPTION_KEY_B64`: Base64 encoding of a cryptographically random 32-byte key for stored media.\n- `MEDIA_INTERNAL_KEY`: a separate random secret of at least 32 bytes shared only by API and Go media service.\n- `MEDIA_SIGNING_KEY`: exactly 32 random bytes for AES-256-GCM playback tickets; keep it separate from the storage key.
 
 Generate values on the VPS with a trusted cryptographic random generator. Keep `deploy/.env` private, restrict its permissions (for example `chmod 600 deploy/.env`), and never commit it.
 
@@ -76,4 +76,4 @@ docker compose --env-file deploy/.env -f deploy/docker-compose.yml up -d
 
 ## Important production gaps
 
-This is a self-hosting foundation, not a claim that the platform is production-audited. Before public launch, add tested off-server automated backups, monitoring and alerting, SSH hardening, OS patch automation, API rate limiting, email verification and password recovery, admin provisioning, payment-provider integration, and a documented incident/recovery process. Video files should use dedicated object/media storage; do not store video binaries in PostgreSQL.
+This is a self-hosting foundation, not a claim that the platform is production-audited. The current media path accepts MP4 uploads up to 500 MB, encrypts them at rest, and streams them only after a short-lived Go ticket is verified and course access is rechecked. Decryption currently uses temporary disk space per stream request; plan capacity accordingly and migrate to dedicated object/media storage before significant traffic. Before public launch, add tested off-server automated backups, monitoring and alerting, SSH hardening, OS patch automation, API rate limiting, email verification and password recovery, secure admin provisioning, payment-provider integration, and a documented incident/recovery process. Visible watermarks deter casual redistribution but cannot prevent external camera recording. DRM is not implemented.
