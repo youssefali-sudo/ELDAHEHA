@@ -1,7 +1,7 @@
 # ELDAHEHA self-hosted server
 
-This deployment runs the API, PostgreSQL database, and HTTPS reverse proxy on one VPS.
-PostgreSQL is private to the Docker network; only Caddy publishes ports 80 and 443.
+This deployment runs the static web client, FastAPI, PostgreSQL, and Caddy HTTPS reverse proxy on one VPS.
+The database, API, and web container are private to the Docker network; only Caddy publishes ports 80 and 443.
 
 ## Requirements
 
@@ -52,7 +52,7 @@ Check:
 View logs:
 
 ```sh
-docker compose --env-file deploy/.env -f deploy/docker-compose.yml logs -f api db caddy
+docker compose --env-file deploy/.env -f deploy/docker-compose.yml logs -f api db web caddy
 ```
 
 Create a database backup:
@@ -69,7 +69,7 @@ Update after reviewing changes:
 
 ```sh
 git pull
-docker compose --env-file deploy/.env -f deploy/docker-compose.yml build api
+docker compose --env-file deploy/.env -f deploy/docker-compose.yml build api web
 docker compose --env-file deploy/.env -f deploy/docker-compose.yml run --rm api alembic upgrade head
 docker compose --env-file deploy/.env -f deploy/docker-compose.yml up -d
 ```
