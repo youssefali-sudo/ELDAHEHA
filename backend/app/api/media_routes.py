@@ -52,7 +52,7 @@ async def create_playback_ticket(
         "user_id": user.id,
         "course_id": course.id,
         "asset_key": lesson.video_asset_key,
-        "ttl_seconds": 90,
+        "ttl_seconds": 180,
     }
     try:
         async with httpx.AsyncClient(timeout=httpx.Timeout(3.0)) as client:
