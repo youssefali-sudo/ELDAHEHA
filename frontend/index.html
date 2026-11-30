@@ -55,6 +55,19 @@
       </div>
       <div class="catalog-toolbar"><span class="eyebrow">COURSE MARKETPLACE</span><button id="refresh-courses" class="quiet-btn" type="button">تحديث القائمة ↻</button></div>
       <div id="course-list" class="course-grid" aria-live="polite"><p class="empty-state">جاري تحميل الكورسات...</p></div>
+      <section id="lesson-workspace" class="lesson-workspace hidden" aria-live="polite">
+        <div class="lesson-heading"><div><span class="eyebrow">COURSE CONTENT</span><h3 id="lesson-course-title">دروس الكورس</h3></div><button id="close-lessons" class="quiet-btn" type="button">إغلاق</button></div>
+        <form id="lesson-form" class="form-card hidden">
+          <h3>إضافة درس جديد</h3>
+          <label for="lesson-title">عنوان الدرس</label><input id="lesson-title" required minlength="2" maxlength="180">
+          <label for="lesson-description">وصف مختصر</label><textarea id="lesson-description" rows="2" maxlength="4000"></textarea>
+          <label for="lesson-position">ترتيب الدرس</label><input id="lesson-position" type="number" min="1" max="1000" value="1" required>
+          <label class="check-label"><input id="lesson-preview" type="checkbox"> درس مجاني للمعاينة</label>
+          <button class="primary-btn" type="submit">إضافة الدرس</button>
+        </form>
+        <div id="lesson-list" class="lesson-list"><p class="empty-state">اختر كورسًا لعرض دروسه.</p></div>
+        <div id="video-player-area" class="video-player-area hidden"></div>
+      </section>
     </section>
 
     <section class="how" id="how"><div><span class="eyebrow">BUILT FOR PROGRESS</span><h2>تعليم أوضح.<br><em>وتجربة أبسط.</em></h2></div><p>منصة واحدة للطلاب والمدرسين، مع نشر مباشر للكورسات وتجربة قابلة للتثبيت على أجهزتك.</p></section>
