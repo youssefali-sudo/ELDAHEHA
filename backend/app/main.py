@@ -4,6 +4,7 @@ from app.api.auth_routes import router as auth_router
 from app.api.course_routes import router as course_router
 from app.api.media_routes import router as media_router
 from app.api.video_upload_routes import router as video_upload_router
+from app.api.media_stream_routes import router as media_stream_router
 from app.core.config import get_settings
 
 settings = get_settings()
@@ -17,6 +18,7 @@ app.include_router(auth_router)
 app.include_router(course_router)
 app.include_router(media_router)
 app.include_router(video_upload_router)
+app.include_router(media_stream_router)
 
 
 @app.get("/health", tags=["system"])
