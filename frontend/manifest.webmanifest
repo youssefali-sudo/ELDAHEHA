@@ -1,18 +1,18 @@
 {
-  "id": "/",
+  "id": "./",
   "name": "الدحيحة — ELDAHEHA",
   "short_name": "الدحيحة",
   "description": "منصة الدحيحة التعليمية",
   "lang": "ar",
   "dir": "rtl",
-  "start_url": "/",
-  "scope": "/",
+  "start_url": "./",
+  "scope": "./",
   "display": "standalone",
   "background_color": "#090d18",
   "theme_color": "#090d18",
   "icons": [
     {
-      "src": "/assets/icon.svg",
+      "src": "./assets/icon.svg",
       "sizes": "any",
       "type": "image/svg+xml",
       "purpose": "any maskable"
