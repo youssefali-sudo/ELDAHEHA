@@ -407,7 +407,7 @@ async function restoreSession() {
 const serverInput = $("server-url");
 const serverStatus = $("server-status");
 if (serverInput) {
-  serverInput.value = localStorage.getItem(API_BASE_KEY) || (["http:", "https:"].includes(location.protocol) ? location.origin : "");
+  serverInput.value = localStorage.getItem(API_BASE_KEY) || "https://eldaheha-api.vercel.app";
   serverStatus.textContent = apiBase() ? `الخادم الحالي: ${apiBase()}` : "لم يتم ضبط عنوان الخادم بعد.";
 }
 $("server-form").addEventListener("submit", (event) => {
@@ -436,6 +436,6 @@ restoreSession();
 
 if ("serviceWorker" in navigator && window.location.protocol === "https:") {
   window.addEventListener("load", () => {
-    navigator.serviceWorker.register("/sw.js").catch(() => {});
+    navigator.serviceWorker.register("./sw.js").catch(() => {});
   });
 }
