@@ -16,7 +16,7 @@ class Settings(BaseSettings):
     media_internal_key: str | None = None
     media_signing_key: str | None = None
     media_storage_dir: str = "/var/lib/eldaheha/media"
-    cors_origins: str = "https://localhost,capacitor://localhost,tauri://localhost,http://tauri.localhost,https://tauri.localhost"
+    cors_origins: str = "https://localhost,capacitor://localhost,tauri://localhost,http://tauri.localhost,https://tauri.localhost,https://eldaheha-web.vercel.app"
 
     model_config = SettingsConfigDict(
         env_file=".env",
