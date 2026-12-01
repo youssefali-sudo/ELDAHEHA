@@ -30,6 +30,17 @@ app.include_router(video_upload_router)
 app.include_router(media_stream_router)
 
 
+@app.get("/", tags=["system"])
+async def root() -> dict[str, str]:
+    """Small service index so opening the API domain does not return a 404."""
+    return {
+        "service": "ELDAHEHA API",
+        "status": "ok",
+        "health": "/health",
+        "openapi": "/openapi.json",
+    }
+
+
 @app.get("/health", tags=["system"])
 async def health() -> dict[str, str]:
     return {"status": "ok", "service": "eldaheha-api"}
