@@ -24,19 +24,31 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
+      # This repository uses SHA-256 Git object IDs. Download the source
+      # archive instead of using git checkout, which expects SHA-1 refs.
+      - name: Download source archive
+        env:
+          SOURCE_REPOSITORY: ${{ github.repository }}
+          SOURCE_REF: ${{ github.sha }}
+        run: |
+          curl --fail --location --silent --show-error \
+            "https://codeload.github.com/${SOURCE_REPOSITORY}/zip/${SOURCE_REF}" \
+            --output "${RUNNER_TEMP}/eldaheha-source.zip"
+          unzip -q "${RUNNER_TEMP}/eldaheha-source.zip" -d "${RUNNER_TEMP}/eldaheha-source"
+          source_dir="$(find "${RUNNER_TEMP}/eldaheha-source" -mindepth 1 -maxdepth 1 -type d -print -quit)"
+          test -d "${source_dir}/frontend"
+          mkdir -p site
+          cp -R "${source_dir}/frontend/." site/
+          touch site/.nojekyll
+
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
-      - name: Prepare static site
-        run: |
-          mkdir -p site
-          cp -R frontend/. site/
-          touch site/.nojekyll
+
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
         with:
           path: site
+
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
